@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>다정한 손길 — 제주 4·3 기억 돌봄</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      color: #293d34;
+      background: #f5f2eb;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background: radial-gradient(ellipse at 50% 12%, #e8ede5 0, transparent 38rem), #f5f2eb;
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(760px, calc(100% - 32px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 24px 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .logo {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: #355b4c;
+      color: white;
+      font-size: 19px;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 20px 0;
+    }
+
+    .welcome {
+      text-align: center;
+    }
+
+    .ending { max-width: 460px; text-align: center; }
+    .ending-mark {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      margin: 0 auto 16px;
+      place-items: center;
+      border-radius: 20px;
+      color: #355b4c;
+      background: #e6ede5;
+      font-size: 28px;
+    }
+
+    .ending h1 {
+      margin: 0;
+      font-size: clamp(24px, 5vw, 32px);
+      letter-spacing: -.055em;
+    }
+
+    .ending p {
+      margin: 10px 0 22px;
+      color: #748077;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .welcome h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 6vw, 36px);
+      letter-spacing: -.06em;
+    }
+
+    .welcome p, .case-description {
+      color: #748077;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .welcome p { margin: 0 0 24px; }
+
+    .button {
+      min-height: 46px;
+      padding: 0 22px;
+      border: 0;
+      border-radius: 13px;
+      color: white;
+      background: #355b4c;
+      box-shadow: 0 6px 15px #355b4c25;
+      cursor: pointer;
+      font-weight: 750;
+      transition: background .16s ease, transform .16s ease;
+    }
+
+    .button:hover { background: #29483c; transform: translateY(-1px); }
+    .button:focus-visible, .wound:focus-visible, .activity-choice:focus-visible,
+    .stitch-button:focus-visible { outline: 3px solid #d5a467; outline-offset: 3px; }
+
+    .treatment {
+      display: none;
+      width: 100%;
+      max-width: 580px;
+      text-align: center;
+    }
+
+    .treatment.visible { display: block; }
+    .welcome[hidden], .treatment[hidden] { display: none; }
+
+    .case-label {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      border-radius: 99px;
+      color: #355b4c;
+      background: #e6ede5;
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .treatment h1 {
+      margin: 0;
+      font-size: clamp(24px, 5vw, 32px);
+      letter-spacing: -.055em;
+    }
+
+    .case-description { margin: 8px 0 0; }
+
+    .person-scene {
+      position: relative;
+      width: min(100%, 390px);
+      height: 360px;
+      margin: 20px auto 14px;
+      overflow: hidden;
+      border: 1px solid #e8e5db;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #f8f7f1, #e9eee6);
+    }
+
+    .person {
+      position: absolute;
+      inset: 14px 0 0;
+      width: 100%;
+      height: calc(100% - 28px);
+    }
+
+    .incision {
+      position: absolute;
+      z-index: 1;
+      top: 43%;
+      left: 50%;
+      width: 42px;
+      height: 4px;
+      display: block;
+      border-radius: 99px;
+      background: #ad7966;
+      transform: translate(-50%, -50%) rotate(-14deg);
+    }
+
+    .incision[hidden] { display: none; }
+    .incision.closed { height: 2px; background: #729078; }
+
+    .wound {
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      color: #805c43;
+      background: #e1b794;
+      box-shadow: 0 2px 8px #49372625;
+      cursor: pointer;
+      font-size: 17px;
+      transform: translate(-50%, -50%);
+      transition: transform .16s ease, background .2s ease;
+    }
+
+    .wound:hover { transform: translate(-50%, -50%) scale(1.1); }
+    .wound.healed { border-radius: 9px; color: #56715c; background: #fffdfa; }
+    .wound.healed::after {
+      width: 25px;
+      height: 7px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #d6b787 0 36%, #f7e7c8 36% 64%, #d6b787 64%);
+      content: "";
+      transform: rotate(-35deg);
+    }
+
+    .wound.splinter { color: #82583d; background: #e7c9a7; }
+    .wound.splinter.done { color: #56715c; background: #e6ede5; }
+    .wound.compress.done { color: #56715c; background: #dcebe3; }
+
+    .activity {
+      width: min(100%, 390px);
+      margin: 0 auto;
+      padding: 16px;
+      border: 1px solid #e8e5db;
+      border-radius: 18px;
+      background: #fffefa;
+      text-align: left;
+    }
+
+    .activity-title {
+      margin: 0;
+      text-align: center;
+      font-size: 15px;
+      letter-spacing: -.03em;
+    }
+
+    .activity-instruction {
+      margin: 6px 0 14px;
+      color: #748077;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .medicine-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .activity-choice {
+      min-height: 45px;
+      border: 1px solid #e8e5db;
+      border-radius: 11px;
+      color: #526457;
+      background: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .activity-choice:hover { border-color: #9db29f; background: #f5f8f3; }
+    .activity-choice.correct { border-color: #8ca78f; color: #355b4c; background: #eaf1e9; }
+
+    .stitch-board { display: grid; gap: 5px; }
+    .stitch-row {
+      display: grid;
+      grid-template-columns: 1fr 30px 1fr;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .stitch-button {
+      width: 30px;
+      height: 30px;
+      border: 1px solid #e4d8c6;
+      border-radius: 50%;
+      color: #765d45;
+      background: #f7ecdf;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .stitch-button.stitched { border-color: #8ca78f; color: #355b4c; background: #eaf1e9; }
+    .stitch-seam { width: 22px; border-top: 2px dashed #c58b4c; }
+    .stitch-seam.closed { border-color: #729078; border-style: solid; }
+    .stitch-labels {
+      display: grid;
+      grid-template-columns: 1fr 30px 1fr;
+      margin-bottom: 4px;
+      color: #899188;
+      text-align: center;
+      font-size: 10px;
+    }
+
+    .hint {
+      min-height: 22px;
+      margin: 12px 0;
+      color: #718078;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .hint.complete { color: #477354; font-weight: 750; }
+    .continue { display: none; width: 100%; }
+    .continue.visible { display: block; }
+
+    footer {
+      padding-top: 16px;
+      color: #899188;
+      text-align: center;
+      font-size: 10px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 460px) {
+      .page { padding: 18px 0; }
+      .person-scene { height: min(360px, 88vw); }
+      .wound { width: 36px; height: 36px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header><span class="logo" aria-hidden="true">✳</span><span>다정한 손길</span></header>
+
+    <main>
+      <section class="welcome" id="welcome">
+        <button class="button" id="diagnose" type="button">진단하기</button>
+      </section>
+
+      <section class="ending" id="ending" aria-live="polite" hidden>
+        <div class="ending-mark" aria-hidden="true">✓</div>
+        <h1>치료를 성공적으로 마무리하였어요</h1>
+        <p>세 명의 환자에게 따뜻한 돌봄을 전했어요.</p>
+        <button class="button" id="restart" type="button">처음부터 하기</button>
+      </section>
+
+      <section class="treatment" id="treatment" aria-live="polite" hidden>
+        <span class="case-label" id="case-label"></span>
+        <h1 id="case-title"></h1>
+        <p class="case-description" id="case-description"></p>
+
+        <div class="person-scene" id="person-scene" aria-label="환자 사람 모형과 치료할 부위">
+          <svg class="person" viewBox="0 0 300 340" role="img" aria-label="간단한 사람 모형">
+            <ellipse cx="150" cy="48" rx="31" ry="36" fill="#eac9a9"/>
+            <path d="M119 43 Q121 8 151 11 Q181 12 183 44 Q169 29 155 28 Q136 29 119 43" fill="#59675a"/>
+            <path d="M137 80 Q150 72 163 80 L170 91 L130 91Z" fill="#eac9a9"/>
+            <path d="M111 94 Q150 82 189 94 L201 191 Q151 207 99 191Z" fill="#78917c"/>
+            <path d="M112 101 Q93 103 85 120 L63 184 Q59 196 70 200 Q80 202 86 190 L119 141Z" fill="#eac9a9"/>
+            <path d="M188 101 Q207 103 215 120 L237 184 Q241 196 230 200 Q220 202 214 190 L181 141Z" fill="#eac9a9"/>
+            <path d="M99 188 Q150 199 201 188 L196 210 Q150 220 104 210Z" fill="#526b59"/>
+            <path d="M106 207 Q150 216 194 207 L191 276 L156 276 L150 220 L144 276 L109 276Z" fill="#d2c3a6"/>
+            <path d="M111 270 L145 270 L141 316 Q140 326 130 326 L108 326 Q101 324 105 316Z" fill="#778a7a"/>
+            <path d="M156 270 L190 270 L196 316 Q199 324 192 326 L170 326 Q160 326 159 316Z" fill="#778a7a"/>
+            <path d="M103 325 Q125 319 141 325 L140 334 L98 334 Q96 329 103 325Z" fill="#786e5d"/>
+            <path d="M165 325 Q180 319 197 325 Q204 329 201 334 L160 334 L159 329Z" fill="#786e5d"/>
+            <circle cx="140" cy="50" r="2" fill="#6c5948"/>
+            <circle cx="161" cy="50" r="2" fill="#6c5948"/>
+            <path d="M143 63 Q150 68 157 63" fill="none" stroke="#9e7561" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span class="incision" id="incision" aria-hidden="true" hidden></span>
+          <div id="wounds"></div>
+        </div>
+
+        <section class="activity" aria-live="polite">
+          <h2 class="activity-title" id="activity-title"></h2>
+          <p class="activity-instruction" id="activity-instruction"></p>
+          <div id="activity-content"></div>
+          <p class="hint" id="hint" role="status"></p>
+          <button class="button continue" id="continue" type="button"></button>
+        </section>
+      </section>
+    </main>
+
+    <footer>제주 4·3 기억 · 모든 환자는 교육을 위해 만든 가상 인물입니다.<br>이 체험은 실제 의료 지침이나 응급 처치를 대신하지 않습니다.</footer>
+  </div>
+
+  <script>
+    const cases = [
+      {
+        label: "벌어진 상처",
+        title: "팔에 벌어진 상처가 있어요",
+        description: "상처를 순서대로 꿰맨 뒤 반창고로 보호해주세요.",
+        activities: [
+          { type: "stitch", title: "상처 꿰매기" },
+          { type: "bandage", title: "반창고 붙이기", target: { x: 25, y: 48 } }
+        ]
+      },
+      {
+        label: "배가 아픈 환자",
+        title: "배가 아프다고 해요",
+        description: "증상에 알맞은 약을 고르고 찜질팩을 올려주세요.",
+        activities: [
+          { type: "medicine", title: "알맞은 약 고르기", symptom: "배가 아파요.", medicine: "복통약" },
+          { type: "compress", title: "따뜻한 찜질팩 올리기", instruction: "찜질팩을 눌러 배에 올려주세요.", icon: "♨", target: { x: 50, y: 44 } }
+        ]
+      },
+      {
+        label: "눈이 불편한 환자",
+        title: "눈이 불편하다고 해요",
+        description: "증상에 알맞은 약을 고르고 눈을 쉬게 해주세요.",
+        activities: [
+          { type: "medicine", title: "알맞은 약 고르기", symptom: "눈이 따갑고 불편해요.", medicine: "안약" },
+          { type: "compress", title: "시원한 수건 대기", instruction: "수건을 눌러 눈을 편안하게 해주세요.", icon: "❄", target: { x: 50, y: 15 } }
+        ]
+      },
+      {
+        label: "가시가 박힌 상처",
+        title: "손에 작은 가시가 박혔어요",
+        description: "가시를 제거한 뒤 상처에 반창고를 붙여주세요.",
+        activities: [
+          { type: "splinter", title: "가시 제거하기", target: { x: 80, y: 56 } },
+          { type: "bandage", title: "반창고 붙이기", target: { x: 80, y: 56 } }
+        ]
+      }
+    ];
+
+    const medicines = ["복통약", "안약", "해열제", "진통제"];
+    const welcome = document.querySelector("#welcome");
+    const treatment = document.querySelector("#treatment");
+    const ending = document.querySelector("#ending");
+    const woundsContainer = document.querySelector("#wounds");
+    const hint = document.querySelector("#hint");
+    const activityContent = document.querySelector("#activity-content");
+    const continueButton = document.querySelector("#continue");
+    const incision = document.querySelector("#incision");
+    let previousCaseIndex = -1;
+    let activeCase;
+    let activityIndex = 0;
+    let stitchStep = 0;
+    let patientsTreated = 0;
+
+    function startDiagnosis() {
+      let caseIndex = Math.floor(Math.random() * cases.length);
+      if (caseIndex === previousCaseIndex) {
+        caseIndex = (caseIndex + 1 + Math.floor(Math.random() * (cases.length - 1))) % cases.length;
+      }
+      previousCaseIndex = caseIndex;
+      activeCase = cases[caseIndex];
+      activityIndex = 0;
+      document.querySelector("#case-label").textContent = activeCase.label;
+      document.querySelector("#case-title").textContent = activeCase.title;
+      document.querySelector("#case-description").textContent = activeCase.description;
+      welcome.hidden = true;
+      treatment.hidden = false;
+      treatment.classList.add("visible");
+      renderActivity();
+    }
+
+    function renderActivity() {
+      const activity = activeCase.activities[activityIndex];
+      stitchStep = 0;
+      woundsContainer.replaceChildren();
+      activityContent.replaceChildren();
+      incision.hidden = activity.type !== "stitch";
+      incision.classList.remove("closed");
+      document.querySelector("#activity-title").textContent =
+        `치료 ${activityIndex + 1}/${activeCase.activities.length} · ${activity.title}`;
+      document.querySelector("#activity-instruction").textContent = getInstruction(activity);
+      hint.textContent = "";
+      hint.classList.remove("complete");
+      continueButton.classList.remove("visible");
+
+      if (activity.type === "stitch") renderStitchBoard();
+      if (activity.type === "medicine") renderMedicineOptions(activity);
+      if (["bandage", "splinter", "compress"].includes(activity.type)) renderBodyTarget(activity);
+    }
+
+    function getInstruction(activity) {
+      if (activity.type === "stitch") return "왼쪽과 오른쪽의 같은 번호를 번갈아 눌러주세요. (왼쪽 1 → 오른쪽 1)";
+      if (activity.type === "medicine") return `${activity.symptom} 보기 중 알맞은 약을 선택하세요.`;
+      if (activity.type === "bandage") return "사람 모형의 표시된 상처를 눌러 반창고를 붙여주세요.";
+      if (activity.type === "splinter") return "사람 모형의 표시를 눌러 작은 가시를 빼주세요.";
+      return activity.instruction;
+    }
+
+    function renderStitchBoard() {
+      const labels = document.createElement("div");
+      labels.className = "stitch-labels";
+      labels.innerHTML = "<span>왼쪽</span><span></span><span>오른쪽</span>";
+      activityContent.append(labels);
+
+      const board = document.createElement("div");
+      board.className = "stitch-board";
+      for (let number = 1; number <= 6; number += 1) {
+        const row = document.createElement("div");
+        row.className = "stitch-row";
+
+        ["left", "right"].forEach((side) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "stitch-button";
+          button.textContent = String(number);
+          button.setAttribute("aria-label", `${side === "left" ? "왼쪽" : "오른쪽"} ${number}번 꿰매기`);
+          button.addEventListener("click", () => stitch(number, side, button, row));
+          if (side === "left") row.append(button);
+          else row.append(button);
+        });
+
+        const seam = document.createElement("span");
+        seam.className = "stitch-seam";
+        row.insertBefore(seam, row.children[1]);
+        board.append(row);
+      }
+      activityContent.append(board);
+    }
+
+    function stitch(number, side, button, row) {
+      const expectedSide = stitchStep % 2 === 0 ? "left" : "right";
+      const expectedNumber = Math.floor(stitchStep / 2) + 1;
+      if (number !== expectedNumber || side !== expectedSide) {
+        hint.textContent = `순서를 확인해 주세요. ${expectedSide === "left" ? "왼쪽" : "오른쪽"} ${expectedNumber}번 차례예요.`;
+        return;
+      }
+
+      button.classList.add("stitched");
+      button.disabled = true;
+      stitchStep += 1;
+      if (stitchStep % 2 === 0) row.children[1].classList.add("closed");
+      if (stitchStep === 12) {
+        incision.classList.add("closed");
+        completeActivity("상처를 차례대로 꿰맸어요.");
+        return;
+      }
+      const nextSide = stitchStep % 2 === 0 ? "왼쪽" : "오른쪽";
+      const nextNumber = Math.floor(stitchStep / 2) + 1;
+      hint.textContent = `${nextSide} ${nextNumber}번을 눌러주세요.`;
+    }
+
+    function renderMedicineOptions(activity) {
+      const options = document.createElement("div");
+      options.className = "medicine-options";
+      medicines.forEach((medicine) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "activity-choice";
+        button.textContent = medicine;
+        button.addEventListener("click", () => {
+          if (medicine !== activity.medicine) {
+            hint.textContent = "증상을 다시 읽고 알맞은 약을 골라보세요.";
+            return;
+          }
+          button.classList.add("correct");
+          button.disabled = true;
+          completeActivity(`${medicine}을(를) 골랐어요.`);
+        });
+        options.append(button);
+      });
+      activityContent.append(options);
+    }
+
+    function renderBodyTarget(activity) {
+      const target = document.createElement("button");
+      target.type = "button";
+      target.className = `wound ${activity.type}`;
+      target.style.left = `${activity.target.x}%`;
+      target.style.top = `${activity.target.y}%`;
+      const labels = {
+        bandage: "상처에 반창고 붙이기",
+        splinter: "가시 제거하기",
+        compress: "찜질팩 놓기"
+      };
+      target.setAttribute("aria-label", labels[activity.type]);
+      target.textContent = activity.type === "splinter" ? "⌁" : activity.type === "compress" ? activity.icon : "✦";
+      target.addEventListener("click", () => {
+        target.classList.add(activity.type === "bandage" ? "healed" : "done");
+        target.textContent = activity.type === "bandage" ? "" : "✓";
+        target.disabled = true;
+        target.setAttribute("aria-label", "치료 완료");
+        const messages = {
+          bandage: "반창고를 붙였어요.",
+          splinter: "작은 가시를 제거했어요.",
+          compress: "찜질을 마쳤어요."
+        };
+        completeActivity(messages[activity.type]);
+      });
+      woundsContainer.append(target);
+    }
+
+    function completeActivity(message) {
+      hint.textContent = message;
+      hint.classList.add("complete");
+      const finalActivity = activityIndex === activeCase.activities.length - 1;
+      if (finalActivity) patientsTreated += 1;
+      if (patientsTreated >= 3 && finalActivity) {
+        treatment.hidden = true;
+        treatment.classList.remove("visible");
+        ending.hidden = false;
+        return;
+      }
+      continueButton.textContent = activityIndex < activeCase.activities.length - 1
+        ? "다음 치료 →"
+        : "다음 환자 진단하기 →";
+      continueButton.classList.add("visible");
+    }
+
+    function restartGame() {
+      patientsTreated = 0;
+      previousCaseIndex = -1;
+      activeCase = undefined;
+      activityIndex = 0;
+      treatment.hidden = true;
+      treatment.classList.remove("visible");
+      ending.hidden = true;
+      welcome.hidden = false;
+    }
+
+    document.querySelector("#diagnose").addEventListener("click", startDiagnosis);
+    document.querySelector("#restart").addEventListener("click", restartGame);
+    continueButton.addEventListener("click", () => {
+      if (activityIndex < activeCase.activities.length - 1) {
+        activityIndex += 1;
+        renderActivity();
+        return;
+      }
+      startDiagnosis();
+    });
+  </script>
+</body>
+</html>
